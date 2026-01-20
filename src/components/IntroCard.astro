@@ -1,0 +1,43 @@
+---
+import Card from "./Card/index.astro";
+import Button from "./Button.astro";
+import { LINKS } from "../lib/constants";
+import { Icon } from "astro-icon/components";
+import { Image } from "astro:assets";
+---
+
+<Card colSpan="md:col-span-1 lg:col-span-1" rowSpan="md:row-span-3 lg:row-span-3">
+  <div class="flex w-full h-full">
+    <div class="flex flex-col justify-between md:max-h-[300px] gap-4">
+      <div class="flex flex-col h-full">
+        <Image
+          alt="V.A.U.L.T. logo"
+          class="w-auto max-h-[300px] select-none absolute right-[-110px] bottom-[-20px] z-[-1] opacity-50 md:opacity-100 md:relative md:right-auto md:bottom-auto md:z-auto pointer-events-none"
+          height="185"
+          src="/logo.png"
+          width="300"
+        />
+      </div>
+      <div class="flex gap-3 flex-wrap">
+        <a aria-label="entraid" href={LINKS.entraid} target="_blank">
+          <Button aria-label="entraid">
+            <Icon class="h-6" name="arcticons:microsoft-azure" />
+            <span class="sr-only">Entra ID</span>
+          </Button>
+        </a>
+        <a aria-label="msadminportal" href={LINKS.msadminportal} target="_blank">
+          <Button aria-label="msadminportal">
+            <Icon class="h-6" name="arcticons:microsoft-365-admin" />
+            <span class="sr-only">Microsoft 365 Admin Portal</span>
+          </Button>
+        </a>
+        <a aria-label="securityportal" href={LINKS.securityportal} target="_blank">
+          <Button aria-label="securityportal">
+            <Icon class="h-6" name="arcticons:microsoft-defender" />
+            <span class="sr-only">Microsoft Defender Security Portal</span>
+          </Button>
+        </a>
+      </div>
+    </div>
+  </div>
+</Card>

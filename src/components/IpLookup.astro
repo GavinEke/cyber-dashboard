@@ -1,0 +1,65 @@
+---
+import Card from "./Card/index.astro";
+---
+
+<Card colSpan="md:col-span-1" rowSpan="md:row-span-4" title="IP Threat Intelligence">
+  <div class="h-full">
+    <div class="mt-4">
+      <input type="text" id="ip-input" placeholder="Enter IP address" required class="w-full p-2 text-xs border border-gray-600 rounded mb-2 bg-gray-700 text-white placeholder-gray-400" />
+      <button id="ip-lookup-btn" class="w-full p-2 bg-blue-500 text-white text-xs rounded">Lookup</button>
+    </div>
+    <div id="ip-result" class="mt-4 text-xs"></div>
+  </div>
+</Card>
+
+<!-- @ts-ignore -->
+<script client:idle>
+  if (!window.ipLookupInit) {
+    window.ipLookupInit = true;
+  const performLookup = async () => {
+    const ip = document.getElementById('ip-input').value.trim();
+    const resultDiv = document.getElementById('ip-result');
+    if (!ip) {
+      resultDiv.innerHTML = '<p class="text-red-500">Please enter an IP address</p>';
+      return;
+    }
+    resultDiv.innerHTML = 'Loading...';
+    try {
+      const response = await fetch(`https://ipapi.co/${ip}/json/`);
+      const data = await response.json();
+      if (response.ok) {
+        resultDiv.innerHTML = `
+          <p><strong>IP:</strong> ${data.ip}</p>
+          <p><strong>Country:</strong> ${data.country_name} (${data.country_code})</p>
+          <p><strong>City:</strong> ${data.city}</p>
+          <p><strong>Region:</strong> ${data.region}</p>
+          <p><strong>ISP:</strong> ${data.org}</p>
+          <p><strong>ASN:</strong> ${data.asn}</p>
+        `;
+      } else {
+        resultDiv.innerHTML = `<p class="text-red-500">Error: ${data.message || 'Failed to fetch'}</p>`;
+      }
+    } catch (error) {
+      resultDiv.innerHTML = '<p class="text-red-500">Failed to fetch</p>';
+    }
+  };
+
+  const btn = document.getElementById('ip-lookup-btn');
+  const input = document.getElementById('ip-input');
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      await performLookup();
+      btn.disabled = false;
+    });
+  }
+  if (input) {
+    input.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        if (btn) btn.disabled = true;
+        await performLookup();
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+  }

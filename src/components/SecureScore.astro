@@ -1,0 +1,73 @@
+---
+import Card from "./Card/index.astro";
+import { getSecureScore } from "../lib/secureScore";
+
+const tenantId = import.meta.env.MICROSOFT_TENANT_ID;
+const clientId = import.meta.env.MICROSOFT_CLIENT_ID;
+const clientSecret = import.meta.env.MICROSOFT_CLIENT_SECRET;
+
+let currentScore = 0;
+let maxScore = 0;
+let changeText = '';
+let isLoading = true;
+
+try {
+  const result = await getSecureScore(tenantId, clientId, clientSecret);
+  currentScore = result.currentScore;
+  maxScore = result.maxScore;
+  changeText = result.changeText;
+  isLoading = result.isLoading;
+} catch (error) {
+  console.error('Failed to load secure score:', error);
+  isLoading = false;
+}
+---
+
+<Card colSpan="md:col-span-1" rowSpan="md:row-span-4" title="Secure Score">
+  <div class="text-xs">
+    <p>
+      {isLoading ? 'Loading...' : currentScore ? <>Current Score: {currentScore}/{maxScore}<br />30-Day Change: {changeText}</> : 'No data'}
+    </p>
+   </div>
+   <br />
+   {currentScore ? <div id="secure-score-chart" class="w-full flex justify-center" data-current-score={currentScore} data-max-score={maxScore}></div> : null}
+</Card>
+
+<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- @ts-ignore -->
+<script client:load type="module">
+  const div = document.getElementById('secure-score-chart');
+  const currentScore = parseInt(div.dataset.currentScore, 10);
+  const maxScore = parseInt(div.dataset.maxScore, 10);
+  const d3 = window.d3;
+
+  const percentage = Math.round((currentScore / maxScore) * 100);
+  const data = [percentage, 100 - percentage];
+
+  const width = div.clientWidth;
+  const svg = d3.select('#secure-score-chart').append('svg')
+    .attr('width', width)
+    .attr('height', width)
+    .attr('viewBox', `0 0 ${width} ${width}`);
+
+  const g = svg.append('g').attr('transform', `translate(${width/2},${width/2})`);
+
+  const pie = d3.pie().value(d => d);
+  const arc = d3.arc().innerRadius(width * 0.29).outerRadius(width * 0.45);
+
+  g.selectAll('path')
+    .data(pie(data))
+    .enter()
+    .append('path')
+    .attr('d', arc)
+    .attr('fill', (d, i) => i === 0 ? '#10b981' : '#e5e7eb');
+
+  g.append('text')
+    .attr('text-anchor', 'middle')
+    .attr('dy', '0.35em')
+    .attr('font-size', '24px')
+    .attr('font-weight', 'bold')
+    .attr('fill', 'white')
+    .text(`${percentage}%`);
+</script>

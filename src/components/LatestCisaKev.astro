@@ -1,0 +1,20 @@
+---
+import Card from "./Card/index.astro";
+
+let vulns = [];
+try {
+  const response = await fetch('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json');
+  const data = await response.json();
+  vulns = data.vulnerabilities.sort((a: any, b: any) => new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime()).slice(0, 5);
+} catch (error) {
+  console.error('Failed to load CISA KEV:', error);
+}
+---
+
+<Card colSpan="md:col-span-2 lg:col-span-2" rowSpan="md:row-span-3 lg:row-span-3" title="Latest KEV List">
+  <div class="text-xs">
+    <ul class="list-disc list-inside">
+      {vulns.map((v: any) => <li><strong><a href={`https://nvd.nist.gov/vuln/detail/${v.cveID}`} target="_blank" rel="noopener noreferrer">{v.cveID}</a></strong>: {v.vulnerabilityName} ({v.vendorProject}) - Added: {new Date(v.dateAdded).toLocaleDateString('en-GB')}</li>)}
+    </ul>
+  </div>
+</Card>

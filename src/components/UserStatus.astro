@@ -1,0 +1,74 @@
+---
+import Card from "./Card/index.astro";
+---
+
+<Card colSpan="md:col-span-1" rowSpan="md:row-span-5" title="User Lookup">
+  <div class="h-full">
+    <div class="mt-4">
+      <input type="email" id="email-input" placeholder="Enter email" required class="w-full p-2 text-xs border border-gray-600 rounded mb-2 bg-gray-700 text-white placeholder-gray-400" />
+      <button id="lookup-btn" class="w-full p-2 bg-blue-500 text-white text-xs rounded">Lookup</button>
+    </div>
+    <div id="result" class="mt-4 text-xs"></div>
+  </div>
+</Card>
+
+<!-- @ts-ignore -->
+<script client:load>
+  const performLookup = async () => {
+    const email = document.getElementById('email-input').value.trim();
+    const resultDiv = document.getElementById('result');
+    if (!email) {
+      resultDiv.innerHTML = '<p class="text-red-500">Please enter an email</p>';
+      return;
+    }
+    resultDiv.innerHTML = 'Loading...';
+    try {
+      const response = await fetch('/api/user-lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+       const data = await response.json();
+       if (response.ok) {
+         const getMethodDisplay = (method) => {
+           const type = method['@odata.type'].split('#microsoft.graph.')[1].replace('AuthenticationMethod', '');
+           switch(type) {
+             case 'password':
+               return 'Password';
+             case 'phone':
+               return 'Phone (' + method.phoneNumber + ')';
+             case 'softwareOath':
+               return 'Authenticator app (TOTP)';
+             case 'windowsHelloForBusiness':
+               return 'Windows Hello (' + method.displayName + ')';
+             case 'microsoftAuthenticator':
+               return 'Microsoft Authenticator (' + method.displayName + ')';
+             default:
+               return type;
+           }
+         };
+         const signInsHtml = data.signIns.map(s => '<li>' + new Date(s.createdDateTime).toLocaleString() + ' - ' + s.location + ' (' + s.ipAddress + ') - ' + s.appDisplayName + ' - ' + s.status + '</li>').join('');
+         const methodsHtml = data.methods ? data.methods.map(m => '<li>' + getMethodDisplay(m) + '</li>').join('') : '';
+          resultDiv.innerHTML = '<p><strong>Name:</strong> ' + (data.displayName || 'N/A') + '</p><p><strong>Job Title:</strong> ' + (data.jobTitle || 'N/A') + '</p><p><strong>MFA Enabled:</strong> ' + (data.mfaEnabled ? 'Yes' : 'No') + '</p><details><summary class="cursor-pointer"><strong>MFA Methods</strong></summary><ul class="list-disc list-inside mt-2">' + methodsHtml + '</ul></details><p><strong>Latest Sign-ins:</strong></p><ul class="list-disc list-inside">' + signInsHtml + '</ul>';
+       } else {
+        resultDiv.innerHTML = `<p class="text-red-500">Error: ${data.error}</p>`;
+      }
+    } catch (error) {
+      resultDiv.innerHTML = '<p class="text-red-500">Failed to fetch</p>';
+    }
+  };
+
+  const btn = document.getElementById('lookup-btn');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    await performLookup();
+    btn.disabled = false;
+  });
+  document.getElementById('email-input').addEventListener('keydown', async (e) => {
+    if (e.key === 'Enter') {
+      btn.disabled = true;
+      await performLookup();
+      btn.disabled = false;
+    }
+  });
+</script>
