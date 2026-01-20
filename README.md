@@ -53,13 +53,6 @@ Create a secret on the App Registration and configure the following environment 
 2. Start the Docker container with `docker run --env-file .env -p 4321:4321 cyber-dashboard`
 3. Go to `http://localhost:4321` to view the dashboard
 
-## Tech Stack
-
-- [Astro](https://astro.build)
-- [unocss](https://unocss.dev/)
-- [motion](https://motion.dev/)
-- [d3](https://d3js.org/)
-
 ## Original Astro Theme
 
 - Original Astro theme by Gianmarco - https://github.com/Ladvace/astro-bento-portfolio
