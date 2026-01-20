@@ -4,8 +4,6 @@ A modern, interactive cybersecurity dashboard built with [Astro](https://astro.b
 
 ## Dashboard Cards
 
-## 1. **MS Secure Score Card**
-
 - Latest 10 KEV Vulnerabilities
 - Micrososft Secure Score
 - Latest Risky Sign-Ins
